@@ -1717,6 +1717,7 @@ function renderTable() {
     empty.style.display = 'block';
     document.getElementById('table-wrap').querySelector('table').style.display = 'none';
     renderPagination(0);
+    if (groupByCategory) ['prev-btn', 'next-btn', 'page-numbers'].forEach(id => document.getElementById(id).style.display = 'none');
     updateSelectionInfo();
     return;
   }
@@ -1876,8 +1877,10 @@ function renderGrouped(tbody) {
     }
   });
 
-  // No pagination in grouped mode
-  document.getElementById('pagination').style.display = 'none';
+  // No paging in grouped mode: keep the bar for the result count, hide the page controls
+  renderPagination(1);
+  document.getElementById('page-info').textContent = `Showing all ${filteredData.length} in ${groups.length} categor${groups.length !== 1 ? 'ies' : 'y'} (grouped)`;
+  ['prev-btn', 'next-btn', 'page-numbers'].forEach(id => document.getElementById(id).style.display = 'none');
   const visibleUids = filteredData.map(d => d._uid);
   const allChecked = visibleUids.length > 0 && visibleUids.every(u => selectedUids.has(u));
   document.getElementById('cb-all').checked = allChecked;
@@ -1893,7 +1896,6 @@ function toggleGroup(key) {
 function toggleGroupBy() {
   groupByCategory = !groupByCategory;
   document.getElementById('group-btn').classList.toggle('active', groupByCategory);
-  document.getElementById('pagination').style.display = groupByCategory ? 'none' : '';
   currentPage = 1;
   renderTable();
 }
@@ -1910,6 +1912,7 @@ function renderPagination(totalPages) {
   const nums = document.getElementById('page-numbers');
   const prev = document.getElementById('prev-btn');
   const next = document.getElementById('next-btn');
+  [prev, next, nums].forEach(el => el.style.display = '');
 
   const start = filteredData.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const end = Math.min(currentPage * pageSize, filteredData.length);
