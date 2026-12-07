@@ -3,8 +3,8 @@
 An interactive single-page web application to browse, filter, edit, and export VMware Cloud Foundation Design Decisions — with full access to Blueprint Deployment References across all 5 VCF Fleet blueprints.
 
 > **Author:** L.COSCIA  
-> **Version:** 2.3  
-> **Data:** 680 DDs VCF 9.0 (473 Both + 156 Excel + 51 Web Doc) · 1,154 DDs VCF 9.1 (825 Both + 277 Excel + 52 Web Doc) · 1,330 DDs VCF 9.1.1 (1,191 Both + 87 Excel + 52 Web Doc) · 19 Blueprints (5 fleet topologies + 14 VCF 9.1/9.1.1)
+> **Version:** 2.4  
+> **Data:** 680 DDs VCF 9.0 (473 Both + 156 Excel + 51 Web Doc) · 1,154 DDs VCF 9.1 (825 Both + 277 Excel + 52 Web Doc) · 1,330 DDs VCF 9.1.1 (1,191 Both + 87 Excel + 52 Web Doc) · VCF 9.1.2 = 9.1.1 set · 19 Blueprints (5 fleet topologies + 14 VCF 9.1.x)
 
 ---
 
@@ -19,8 +19,8 @@ This tool provides a fast, offline-capable interface for the VCF Design Library.
 | Feature | Description |
 |---|---|
 | 📐 **Blueprint View** | Switch between all 5 VCF Fleet blueprints with High Level Deployment Requirements (Physical Hosts, VLANs, Virtual Networking) |
-| 📚 **Design Library View** | Full access to all Design Decisions of the selected version (680 / 1,154 / 1,330) — toggle via the tab bar |
-| 🔀 **Multi-version Support** | Switch between VCF 9.0, VCF 9.1 and VCF 9.1.1 via the header dropdown |
+| 📚 **Design Library View** | Full access to all Design Decisions of the selected version (680 / 1,154 / 1,330 / 1,330) — toggle via the tab bar |
+| 🔀 **Multi-version Support** | Switch between VCF 9.0, VCF 9.1, VCF 9.1.1 and VCF 9.1.2 via the header dropdown (9.1.2 reuses the 9.1.1 set, with a note) |
 | 🔍 **Search & Filter** | Full-text search across all fields. Filter by Component, Type, Category, Source, Status, Criticality, Marked status and Change vs 9.1 |
 | ⊞ **Group by Category** | Toggle category grouping with collapsible sections |
 | ↔ **Resizable Columns** | Drag column borders to adjust width |
@@ -32,7 +32,7 @@ This tool provides a fast, offline-capable interface for the VCF Design Library.
 | ＋ **Temporary DD** | Add custom Design Decisions for the session (marked TEMP) |
 | 📝 **Bulk Notes** | Apply notes to all selected Design Decisions at once |
 | 🔖 **Source Tracking** | Each DD tagged with its origin: Excel, Web Doc, or Both |
-| 🆕 **Change vs 9.1** | VCF 9.1.1 DDs carry NEW / CHANGED / RENUM badges (renumbered DDs show their 9.1 ID), with a matching sidebar filter |
+| 🆕 **Change vs 9.1** | VCF 9.1.1 DDs carry NEW / CHANGED / RENUM badges (renumbered DDs show their 9.1 ID), with a matching sidebar filter (not shown for 9.1.2) |
 | 🌙 **Dark Theme** | Toggle dark/light mode — preference persisted in `localStorage` |
 | 📱 **Responsive** | Sidebar collapses to a slide-in drawer on mobile/tablet |
 
@@ -58,7 +58,7 @@ Use the **tab bar** at the top of the content area to toggle between:
 - **📚 Design Library** — shows the full library of the selected version with all filters active
 
 ### Switch VCF version
-Use the **version dropdown** in the header to switch between VCF 9.0, VCF 9.1 and VCF 9.1.1.
+Use the **version dropdown** in the header to switch between VCF 9.0, VCF 9.1, VCF 9.1.1 and VCF 9.1.2.
 
 ### Export your selection
 1. Star Design Decisions with ⭐ or select rows and click **Mark for Export**
@@ -95,6 +95,8 @@ tools/                            ← Dataset build scripts (VCF 9.1.1) + TechDo
 
 ## Rebuilding the VCF 9.1.1 dataset
 
+> **VCF 9.1.2:** Broadcom has not published a 9.1.2 Design Library (as of Dec 2026), so `VCF_VERSIONS['9.1.2']` aliases the 9.1.1 dataset in `index.html` (copied rows, without `delta` / `prev_id`). Rebuilding 9.1.1 updates 9.1.2 too; replace the alias with a dedicated dataset once a 9.1.2 Excel is available.
+
 Requires Python 3 with `openpyxl`, and the Excel files `VCF91 - Design Library.xlsx` and `VCF911 - Design Library.xlsx` in the project root.
 
 ```bash
@@ -112,6 +114,12 @@ python3 -I -B tools/update_index.py index.html --v911 /tmp/vcf911.json \
 - `update_index.py` is idempotent: it removes scrape artifacts (`--drop-parasites`), completes the 9.1 Excel import (`--v91-excel`), re-applies the 9.1 type rule, replaces the 9.1.1 array and fills the vDefend blueprint (`vdefend_blueprint_ids.txt`).
 
 ## Changelog
+
+### v2.4 — VCF 9.1.2 Added
+- Added VCF 9.1.2 (GA November 24, 2026, maintenance release focused on supportability) to the version selector
+- No 9.1.2 Design Library published by Broadcom: 9.1.2 uses the 1,330 DDs of 9.1.1 (no *Change vs 9.1* badges) and the same blueprints; a note says so when 9.1.2 is selected
+- About: 9.1.2 design-relevant changes (ELM deprecated → vCenter groups in VCF Operations, vSphere Configuration Profiles by default, vCenter backup AES-256-GCM, vSAN Object Storage GA, NSX static TEP in TNP, …), upgrade path and Bill of Materials
+- Group by Category keeps the pagination bar to show the result count; only the page controls are hidden
 
 ### v2.3 — VCF 9.1.1 Dedicated Dataset
 - VCF 9.1.1 has its own dataset from `VCF911 - Design Library.xlsx` — **1,330 Design Decisions** (1,191 Both · 87 Excel · 52 Web Doc)
